@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ring-me-after",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/voice/*", "/relay/*", "/live/*", "/api/*", "/hooks/*"] },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SELLERS", "class_name": "SellerLine" },
+      { "name": "DESK", "class_name": "FrontDesk" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SellerLine", "FrontDesk"] }],
+  "observability": { "enabled": true },
+  "vars": {
+    // The number people ring, as shown on the page.
+    "PHONE_NUMBER": "+19785747464",
+    "PUBLIC_URL": "https://ring-me-after.founden-sites.workers.dev",
+    // Which Partner Central catalog every read and write goes to. "AWS" is the real pipeline.
+    "CATALOG": "Sandbox",
+    // "yes": each caller gets made-up deals of their own, and AWS's answer is played with the sandbox's own means.
+    "PRACTICE": "yes",
+    // Which model the gateway behind BRAIN_URL asks.
+    "BRAIN_MODEL": "anthropic/claude-sonnet-5.6",
+    // How much of the line may be used, over all callers together.
+    "MINUTES_A_DAY": "40",
+    "MINUTES_IN_30_DAYS": "300",
+    "CALLS_A_DAY_PER_CALLER": "5",
+    "MINUTES_A_CALL": "7"
+  }
+}

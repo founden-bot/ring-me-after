@@ -1,0 +1,118 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Ring Me After: what the line may do in AWS Partner Central, and how AWS's answers reach it. Deploy in us-east-1, in the
+  account that is linked to Partner Central. The catalog is a condition on every permission, so a line set up for the
+  Sandbox cannot touch a real deal whatever it is told.
+
+Parameters:
+  Catalog:
+    Type: String
+    AllowedValues: [Sandbox, AWS]
+    Default: Sandbox
+  HookUrl:
+    Type: String
+    Description: The line's address for AWS's events, such as https://ring-me-after.example.workers.dev/hooks/aws
+  HookToken:
+    Type: String
+    NoEcho: true
+    Description: The same value as the line's HOOK_TOKEN secret.
+
+Resources:
+  Line:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: !Sub "ring-me-after-${Catalog}"
+      Tags:
+        - { Key: project, Value: ring-me-after }
+        - { Key: owner, Value: founden }
+      Policies:
+        - PolicyName: deals-in-one-catalog
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: DealsOnly
+                Effect: Allow
+                Action:
+                  - partnercentral:ListOpportunities
+                  - partnercentral:GetOpportunity
+                  - partnercentral:GetAwsOpportunitySummary
+                  - partnercentral:ListSolutions
+                  - partnercentral:CreateOpportunity
+                  - partnercentral:UpdateOpportunity
+                  - partnercentral:SubmitOpportunity
+                  - partnercentral:StartEngagementFromOpportunityTask
+                  - partnercentral:CreateEngagement
+                  - partnercentral:GetEngagement
+                  - partnercentral:ListEngagements
+                  - partnercentral:ListEngagementMembers
+                  - partnercentral:ListEngagementResourceAssociations
+                  - partnercentral:CreateEngagementContext
+                  - partnercentral:UpdateEngagementContext
+                  - partnercentral:CreateEngagementInvitation
+                  - partnercentral:GetEngagementInvitation
+                  - partnercentral:ListEngagementInvitations
+                  - partnercentral:CreateResourceSnapshotJob
+                  - partnercentral:StartResourceSnapshotJob
+                  - partnercentral:GetResourceSnapshotJob
+                  - partnercentral:CreateResourceSnapshot
+                  - partnercentral:GetResourceSnapshot
+                  - partnercentral:ListResourceSnapshots
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    partnercentral:Catalog: !Ref Catalog
+
+  Hook:
+    Type: AWS::Events::Connection
+    Properties:
+      AuthorizationType: API_KEY
+      AuthParameters:
+        ApiKeyAuthParameters:
+          ApiKeyName: authorization
+          ApiKeyValue: !Sub "Bearer ${HookToken}"
+
+  Door:
+    Type: AWS::Events::ApiDestination
+    Properties:
+      ConnectionArn: !GetAtt Hook.Arn
+      HttpMethod: POST
+      InvocationEndpoint: !Ref HookUrl
+      InvocationRateLimitPerSecond: 5
+
+  Bell:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: A deal changed in Partner Central. The line looks whether AWS answered, and rings the seller if so.
+      EventPattern:
+        source: [aws.partnercentral-selling]
+        detail-type: [Opportunity Updated]
+        detail:
+          catalog: [!Ref Catalog]
+      Targets:
+        - Id: line
+          Arn: !GetAtt Door.Arn
+          RoleArn: !GetAtt Ringer.Arn
+          RetryPolicy: { MaximumRetryAttempts: 3, MaximumEventAgeInSeconds: 300 }
+
+  Ringer:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: events.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: knock
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: events:InvokeApiDestination
+                Resource: !GetAtt Door.Arn
+
+Outputs:
+  UserName:
+    Description: Make an access key for this user and give it to the line as AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.
+    Value: !Ref Line

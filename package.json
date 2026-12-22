@@ -1,0 +1,26 @@
+{
+  "name": "ring-me-after",
+  "version": "1.0.0",
+  "description": "Your phone rings when a customer meeting ends. You say how it went, and AWS Partner Central's own agent writes the co-sell deal, after your yes.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "types": "wrangler types && tsc --noEmit && tsc --noEmit -p evals",
+    "evals": "tsx evals/live.ts"
+  },
+  "dependencies": {
+    "aws4fetch": "^1.0.20"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0",
+    "wrangler": "^4.177.0",
+    "ws": "^8.18.0"
+  }
+}

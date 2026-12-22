@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ring Me After: the call that writes up your co-sell deal</title>
+<meta name="description" content="Your phone rings when a customer meeting ends. You say how it went. AWS Partner Central's agent writes the deal, and nothing is saved before your yes.">
+<meta property="og:title" content="Ring Me After">
+<meta property="og:description" content="Your phone rings when a customer meeting ends. You say how it went, and the deal is written up in AWS Partner Central after your yes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23001052'/%3E%3Cpath d='M10 9h4l2 5-2.5 1.5a11 11 0 0 0 4 4L19 17l5 2v3a2 2 0 0 1-2 2A14 14 0 0 1 8 11a2 2 0 0 1 2-2z' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <p class="name">Ring Me After</p>
+  <p class="line" id="line" hidden><span class="dot"></span><span id="line-text"></span></p>
+</header>
+
+<main id="start" class="start">
+  <h1>Your meeting ends. Your phone rings.</h1>
+  <p class="lead">You say how it went while you still remember. AWS Partner Central's own agent writes up the deal, you hear exactly what will change, and it is saved when you say yes. When AWS answers, your phone rings again.</p>
+  <ol class="steps">
+    <li><span>Ring the practice line. You just came out of a meeting at Harbor Lane Clinics.</span><a class="phone" id="phone" href="#">&nbsp;</a></li>
+    <li><span>Type the number it tells you, and watch the deal fill in while you talk</span>
+      <form id="open"><label class="sr" for="code">Your number</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="0000"><button type="submit">Watch</button></form>
+      <p class="problem" id="problem" role="alert"></p></li>
+  </ol>
+  <p class="small">The customers are made up and the deals live in AWS's sandbox, so nothing you say reaches a real pipeline. Your number is kept only in scrambled form. What is said is deleted after a day.</p>
+  <p class="small">Made by <a href="https://founden.ai/?utm_source=ring-me-after&utm_medium=demo">Founden</a>, the AI that builds and runs online companies.</p>
+</main>
+
+<main id="desk" class="desk" hidden>
+  <section class="call" aria-label="The call"><p class="who" id="who"></p><p class="words" id="words"></p></section>
+  <section class="waiting" id="waiting" hidden><h2>Waiting for your yes</h2><dl id="waiting-changes"></dl><p class="story" id="waiting-story"></p></section>
+  <section id="deals" class="deals"></section>
+  <section class="card"><h2>What happened</h2><ul class="log" id="log"></ul></section>
+</main>
+<script type="module" src="/page.js"></script>
+</body>
+</html>
