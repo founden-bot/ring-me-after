@@ -75,7 +75,7 @@ const NO_WORK: Work = { session: null, state: "nothing yet", agentSaid: "", queu
 
 export const newCall = (): CallState => ({ turns: [], work: {}, reading: null, callback: false });
 export const workOn = (all: Record<string, Work>, deal: string): Work => (all[deal] ??= structuredClone(NO_WORK));
-const busy = (w: Work): boolean => w.state === "the agent is writing it up" || w.state === "being saved";
+const busy = (w: Work): boolean => w.state === "the agent is writing it up" || w.state === "being saved" || w.state === "being sent to AWS";
 const waiting = (call: CallState): Pending | null => (call.reading ? (call.work[call.reading]?.pending ?? null) : null);
 
 export async function hear(think: Think, deals: Deal[], about: string, call: CallState, said: string, canCallBack: boolean, today: string, who: "seller" | "note" = "seller"): Promise<Outcome> {
@@ -103,10 +103,10 @@ export function settle(call: CallState, thought: Thought, deals: Set<string>): O
       notes.splice(0, notes.length, ...notes.filter((n) => n.deal !== deal));
       jobs.push({ deal, kind: "tell", words: SEND, plain: true });
       w.maySend = true;
-      w.state = "being saved";
+      w.state = "being sent to AWS";
     } else if (thought.answer === "yes") {
       jobs.push({ deal, kind: "approve", pending: first });
-      w.state = "being saved";
+      w.state = first.changes[0]?.field === OFFER.field ? "being sent to AWS" : "being saved";
     } else if (thought.answer === "no" && first.toolUseId) {
       const i = notes.findIndex((t) => t.deal === deal);
       const words = i >= 0 ? notes.splice(i, 1)[0]!.words : "";
@@ -137,8 +137,8 @@ export function settle(call: CallState, thought: Thought, deals: Set<string>): O
   return speak(call, say || (jobs.length ? "All right, give me a moment." : "Sorry, say that once more?"), jobs, thought.bye && !needsThem(call));
 }
 
-/** Something still has to be heard and answered. What already had its yes gets done without them. */
-const needsThem = (call: CallState): boolean => Object.values(call.work).some((w) => w.state === "the agent is writing it up" || w.pending !== null);
+/** Something still has to be heard and answered. Only a deal on its way to AWS gets there without them: a save is followed by a question. */
+const needsThem = (call: CallState): boolean => Object.values(call.work).some((w) => w.pending !== null || (busy(w) && w.state !== "being sent to AWS"));
 export const someoneBusy = (call: CallState): boolean => Object.values(call.work).some((w) => busy(w) || w.pending !== null);
 
 /** What is read out right after the answer now being thought up. */
@@ -189,7 +189,7 @@ export function answered(all: Record<string, Work>, dealId: string, company: str
     }
     Object.assign(pending, { spoken: r.spoken, changes: r.changes, story: r.story });
     if (w.maySend && isOffered(answer.approval)) {
-      Object.assign(w, { maySend: false, state: "being saved" });
+      Object.assign(w, { maySend: false, state: "being sent to AWS" });
       return [{ deal: dealId, kind: "approve", pending }];
     }
     w.pending = pending;

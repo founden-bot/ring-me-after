@@ -75,7 +75,7 @@ So these are rules in code, not requests to a model:
 
 | | |
 |---|---|
-| The read-back, the yes, the no, and what counts as saved | `npm test`, 21 tests |
+| The read-back, the yes, the no, and what counts as saved | `npm test`, 22 tests |
 | A whole debrief against the real agent in the Sandbox, without a phone | `npm run evals` |
 | Real phone calls: a scripted salesperson with a phone of their own picks up when the meeting ends, listens, answers, and picks up again when AWS responds | [`evals/ring/seller.mjs`](evals/ring/seller.mjs) |
 

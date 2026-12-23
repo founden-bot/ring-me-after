@@ -37,7 +37,7 @@ export interface Thought {
 /** Where the work on one deal stands during this call. */
 export interface Progress {
   deal: string;
-  state: "nothing yet" | "the agent is writing it up" | "being saved" | "waiting for the seller's yes" | "saved" | "sent to AWS";
+  state: "nothing yet" | "the agent is writing it up" | "being saved" | "being sent to AWS" | "waiting for the seller's yes" | "saved" | "sent to AWS";
   /** What the agent last said about it: often what a good deal still misses. */
   agentSaid: string;
 }
@@ -80,7 +80,7 @@ How things get written:
 - You cannot write to the pipeline. Partner Central's agent does. You hand it what the seller told you, in "tell", and it takes about half a minute to write it up. The exact changes are then read back to the seller for a yes. That reading back is spoken for you, so never read changes out yourself, never ask whether something may be saved, and never say that something is saved or sent before the progress says so.
 - First hear them out and ask at most two or three questions about a deal, each on its own turn. Then hand over everything about that deal in one go. If they say that was all, or are in a hurry, hand over at once.
 - "words" is a note to the agent in full sentences: only facts the seller gave in this call, with names as they said them and dates in full, year included. Say what each date is: the day they must be out, the day they decide, the day of the next step, the close date. Only call a date the close date if the seller did. Never add a guess.
-- When you hand over, say so in a few words, and use the half minute: if another deal in the pipeline looks stale (a next step or close date that has passed or is about to), ask about that one. Otherwise ask whether anything else came up. If nothing did, ask them to stay on for a few seconds to hear the changes: the call is not over while something is being written up.
+- When you hand over, say so in a few words, and use the half minute: if another deal in the pipeline looks stale (a next step or close date that has passed or is about to), ask about that one. Otherwise ask whether anything else came up. If nothing did, ask them to stay on for a few seconds to hear the changes: the call is not over, and there is no goodbye yet, while something is being written up or saved, because a question about it follows.
 - Whether a saved deal may go to AWS is asked for you, right after it is saved. Only when the seller asks for it at another moment is it a note of yours: "Submit it to AWS for co-sell with full visibility."
 - When AWS asked for something, that comes first: get their answer, and hand it over at once as what AWS asked for. Don't ask on.
 

@@ -130,10 +130,17 @@ describe("saved and sent", () => {
 });
 
 describe("a goodbye", () => {
-  it("ends the call while something that had its yes is still being done, not while a yes is needed", () => {
+  it("waits for the save, because the question about AWS follows it", () => {
     const call = reading(update(spend("6000")));
     expect(settle(call, thought({ say: "Bye.", bye: true }), deals).bye).toBe(false);
-    expect(settle(call, thought({ say: "Bye.", answer: "yes", bye: true }), deals)).toMatchObject({ bye: true, jobs: [{ kind: "approve" }] });
+    expect(settle(call, thought({ say: "Bye.", answer: "yes", bye: true }), deals)).toMatchObject({ bye: false, jobs: [{ kind: "approve" }] });
+  });
+  it("ends the call while a deal is on its way to AWS", () => {
+    const call = reading(update(spend("6000")));
+    settle(call, thought({ answer: "yes" }), deals);
+    answered(call.work, ID, CO, record(), done, "saved");
+    speakUp(call);
+    expect(settle(call, thought({ say: "Bye.", answer: "yes", bye: true }), deals)).toMatchObject({ bye: true, jobs: [{ kind: "tell" }] });
   });
 });
 

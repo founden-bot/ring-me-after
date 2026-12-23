@@ -340,7 +340,8 @@ export class SellerLine extends DurableObject<Env> {
       this.kept.steps.length = Math.min(this.kept.steps.length, 30);
       void this.save();
     };
-    const written = (words: string) => note(job.deal, company, new Date().toISOString().slice(0, 10), words);
+    const asked = this.deals.find((d) => d.id === job.deal)?.asked;
+    const written = (words: string) => note(job.deal, company, new Date().toISOString().slice(0, 10), asked ? `AWS's review is back with us (Action Required). They ask: "${asked}" The answer, for the customer business problem:\n${words}` : words);
     try {
       const before = await read(this.env, job.deal);
       this.keepRecord(before);
@@ -418,6 +419,8 @@ export class SellerLine extends DurableObject<Env> {
     const old = this.deals.find((d) => d.id === id);
     this.keepRecord(record);
     const answeredNow = old?.review !== now.review && ["Approved", "Action Required", "Rejected"].includes(now.review);
+    // The agent's session still believes the deal is where it was before AWS answered, so the next note opens a new one.
+    if (answeredNow && this.kept.work[id]) Object.assign(this.kept.work[id], { session: null, state: "nothing yet", agentSaid: "" });
     if (answeredNow) this.kept.log.unshift({ at: Date.now(), deal: id, what: now.review === "Action Required" ? `AWS asks: ${now.asked}` : `AWS: ${now.review.toLowerCase()}`, changes: [], story: null, seconds: 0 });
     if (this.kept.review?.deal === id && answeredNow) this.kept.review = null;
     const to = this.kept.ringBack;

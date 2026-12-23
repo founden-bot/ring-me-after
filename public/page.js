@@ -42,7 +42,7 @@ function deals(v) {
     const why = el.querySelector(".why");
     say(why, d.why);
     if (was && was.why !== d.why) flash(why);
-    const step = v.steps.find((s) => s.deal === d.id), busy = d.state === "the agent is writing it up" || d.state === "being saved";
+    const step = v.steps.find((s) => s.deal === d.id), busy = ["the agent is writing it up", "being saved", "being sent to AWS"].includes(d.state);
     const state = el.querySelector(".state");
     say(state, busy ? `${step ? doing(step) : "Working on it"}...` : d.state === "waiting for the seller's yes" ? "Waiting for your yes" : "");
     state.classList.toggle("busy", busy);
