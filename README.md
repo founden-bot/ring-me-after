@@ -75,7 +75,7 @@ So these are rules in code, not requests to a model:
 
 | | |
 |---|---|
-| The read-back, the yes, the no, and what counts as saved | `npm test`, 22 tests |
+| The read-back, the yes, the no, what counts as saved, and reading a model's answer | `npm test`, 25 tests |
 | A whole debrief against the real agent in the Sandbox, without a phone | `npm run evals` |
 | Real phone calls: a scripted salesperson with a phone of their own picks up when the meeting ends, listens, answers, and picks up again when AWS responds | [`evals/ring/seller.mjs`](evals/ring/seller.mjs) |
 
@@ -100,7 +100,7 @@ npx wrangler secret put AWS_ACCESS_KEY_ID
 npx wrangler secret put AWS_SECRET_ACCESS_KEY
 ```
 
-Put your address and number in `wrangler.jsonc` (`PUBLIC_URL`, `PHONE_NUMBER`), deploy again, and set the number's voice webhook to `https://<your address>/voice/incoming`. Any endpoint that speaks OpenAI's chat format works in place of Anthropic: `OPENAI_COMPATIBLE_URL`, `OPENAI_COMPATIBLE_KEY` and `OPENAI_COMPATIBLE_MODEL`.
+Put your address and number in `wrangler.jsonc` (`PUBLIC_URL`, `PHONE_NUMBER`), deploy again, and set the number's voice webhook to `https://<your address>/voice/incoming`. Any endpoint that speaks OpenAI's chat format works in place of Anthropic: `OPENAI_COMPATIBLE_URL`, `OPENAI_COMPATIBLE_KEY` and `OPENAI_COMPATIBLE_MODEL`, with `OPENAI_COMPATIBLE_EXTRA` for a field one model wants, such as `{"reasoning_effort":"low"}`.
 
 **Ring after every meeting.** Let your calendar tell the line that a meeting ended. Any automation tool that sees calendar events can do it:
 

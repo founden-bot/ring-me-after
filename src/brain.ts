@@ -61,6 +61,8 @@ export interface BrainEnv {
   OPENAI_COMPATIBLE_URL?: string;
   OPENAI_COMPATIBLE_KEY?: string;
   OPENAI_COMPATIBLE_MODEL?: string;
+  /** More fields for the request, as JSON: what one host or one model wants, such as {"reasoning_effort":"low"}. */
+  OPENAI_COMPATIBLE_EXTRA?: string;
   BRAIN_URL?: string;
   BRAIN_TOKEN?: string;
   BRAIN_MODEL?: string;
@@ -150,6 +152,14 @@ export function toThought(raw: unknown): Thought {
   };
 }
 
+/** The JSON in a model's text. Open models put their thinking in front of it, or a fence around it, on some hosts. */
+export function jsonIn(text: string): unknown {
+  const after = text.slice(text.lastIndexOf("</think>") + 1);
+  const from = after.indexOf("{"), to = after.lastIndexOf("}");
+  if (from < 0 || to < from) throw new Error(`The model gave no answer to read: ${text.slice(0, 120) || "(nothing)"}`);
+  return JSON.parse(after.slice(from, to + 1));
+}
+
 const TIMEOUT_MS = 14_000;
 
 async function post(url: string, headers: Record<string, string>, body: unknown): Promise<Record<string, unknown>> {
@@ -178,12 +188,16 @@ export async function think(env: BrainEnv, a: Ask): Promise<Thought> {
   }
   if (env.OPENAI_COMPATIBLE_URL && env.OPENAI_COMPATIBLE_MODEL) {
     const d = await post(`${env.OPENAI_COMPATIBLE_URL.replace(/\/$/, "")}/chat/completions`, { authorization: `Bearer ${env.OPENAI_COMPATIBLE_KEY ?? ""}` }, {
-      model: env.OPENAI_COMPATIBLE_MODEL, max_tokens: 900,
-      messages: [{ role: "system", content: system }, ...messages],
-      response_format: { type: "json_schema", json_schema: { name: "turn", schema: SCHEMA } },
+      model: env.OPENAI_COMPATIBLE_MODEL,
+      max_tokens: 3000, // a model that thinks first spends these too
+      // The schema goes in the prompt as well: not every open model is held to response_format.
+      messages: [{ role: "system", content: `${system}\n\nAnswer with one JSON object and nothing else. It must match this schema:\n${JSON.stringify(SCHEMA)}` }, ...messages],
+      response_format: { type: "json_schema", json_schema: { name: "turn", strict: true, schema: SCHEMA } },
+      ...(env.OPENAI_COMPATIBLE_EXTRA ? (JSON.parse(env.OPENAI_COMPATIBLE_EXTRA) as Record<string, unknown>) : {}),
     });
-    const choice = (d["choices"] as { message: { content: string } }[])[0];
-    return toThought(JSON.parse(choice?.message.content ?? "{}"));
+    const choice = (d["choices"] as { message: { content: string | null }; finish_reason?: string }[] | undefined)?.[0];
+    if (choice?.finish_reason === "length") throw new Error("The model ran out of room before it answered.");
+    return toThought(jsonIn(choice?.message.content ?? ""));
   }
   throw new Error("No model is set: give ANTHROPIC_API_KEY, OPENAI_COMPATIBLE_URL or BRAIN_URL.");
 }
