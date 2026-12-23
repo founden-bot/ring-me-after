@@ -2,7 +2,7 @@
 
 **Your phone rings when a customer meeting ends. You say how it went. AWS Partner Central's own agent writes the co-sell deal, and nothing is saved before you have heard exactly what changes and said yes. When AWS answers, your phone rings again.**
 
-Ring **+1 978 574 7464**, then open **https://ring-me-after.founden-sites.workers.dev** and type the four digits it tells you. The deals on the page change while you talk.
+Ring **+1 978 574 7464**, then open **https://ring-me-after.founden-sites.workers.dev** and type the four digits it tells you. The deals on the page change while you talk. Or [watch three calls in three minutes](https://www.youtube.com/watch?v=qKwWbsLZrTo) first.
 
 The practice line works on two made-up customers in the Partner Central **Sandbox**. Every ring gets its own copy of them, so try anything.
 
